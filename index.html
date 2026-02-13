@@ -1,0 +1,767 @@
+import React, { useState, useEffect } from 'react';
+import { Clock, CheckCircle, XCircle, RefreshCcw, BookOpen, AlertCircle, ArrowRight, Save } from 'lucide-react';
+
+const QUIZ_DATA = [
+  {
+    id: 1,
+    name: "Bộ 1",
+    parts: {
+      I: {
+        title: "I. Nhận biết (10P)",
+        questions: [
+          {
+            id: "q1",
+            type: "mcq",
+            points: 5,
+            question: "Khí hậu nước ta thuộc kiểu:",
+            options: [
+              "A. Ôn đới hải dương",
+              "B. Nhiệt đới gió mùa",
+              "C. Hoang mạc",
+              "D. Hàn đới"
+            ],
+            correctAnswer: 1 // Index B
+          },
+          {
+            id: "q2",
+            type: "tf",
+            points: 5,
+            question: "Đúng hay Sai?",
+            subQuestions: [
+              { text: "a) Khí hậu ảnh hưởng đến sản xuất nông nghiệp.", correct: true },
+              { text: "b) Nước ta không có thiên tai khí hậu.", correct: false }
+            ]
+          }
+        ]
+      },
+      II: {
+        title: "II. Thông hiểu (20P)",
+        questions: [
+          {
+            id: "q3",
+            type: "matching",
+            points: 10,
+            question: "Nối khí hậu với sản phẩm phù hợp:",
+            left: [
+              { id: "l1", text: "1. Khí hậu nhiệt đới" },
+              { id: "l2", text: "2. Vùng núi mát mẻ" },
+              { id: "l3", text: "3. Đồng bằng nóng ẩm" }
+            ],
+            right: [
+              { id: "r1", text: "a. Cà phê" },
+              { id: "r2", text: "b. Rau ôn đới" },
+              { id: "r3", text: "c. Lúa nước" }
+            ],
+            // Based on prompt: 1-c, 2-b, 3-a
+            pairs: { "l1": "r3", "l2": "r2", "l3": "r1" }
+          },
+          {
+            id: "q4",
+            type: "grouping",
+            points: 10,
+            question: "Phân loại các yếu tố vào nhóm đúng:",
+            items: [
+              { id: "i1", text: "Tăng vụ", group: "benefit" },
+              { id: "i2", text: "Bão", group: "difficult" },
+              { id: "i3", text: "Đa dạng cây trồng", group: "benefit" },
+              { id: "i4", text: "Hạn hán", group: "difficult" }
+            ],
+            groups: [
+              { id: "benefit", label: "Nhóm lợi ích" },
+              { id: "difficult", label: "Nhóm khó khăn" }
+            ]
+          }
+        ]
+      },
+      III: {
+        title: "III. Vận dụng (30P)",
+        questions: [
+          {
+            id: "q5",
+            type: "essay",
+            points: 30,
+            question: "Một địa phương thường xuyên thiếu nước mùa khô. Em đề xuất 2 biện pháp thích ứng.",
+            suggestion: "1. Xây hồ chứa nước. \n2. Tiết kiệm và bảo vệ nguồn nước. \n3. Cải tạo hệ thống thủy lợi."
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 2,
+    name: "Bộ 2",
+    parts: {
+      I: {
+        title: "I. Nhận biết (10P)",
+        questions: [
+          {
+            id: "q1_2",
+            type: "mcq",
+            points: 5,
+            question: "Biến đổi khí hậu ảnh hưởng mạnh đến:",
+            options: ["A. Núi lửa", "B. Thủy văn", "C. Sa mạc", "D. Động đất"],
+            correctAnswer: 1
+          },
+          {
+            id: "q2_2",
+            type: "tf",
+            points: 5,
+            question: "Đúng hay Sai?",
+            subQuestions: [
+              { text: "a) Lũ và hạn hán gia tăng do biến đổi khí hậu.", correct: true },
+              { text: "b) Khí hậu không liên quan đến du lịch.", correct: false }
+            ]
+          }
+        ]
+      },
+      II: {
+        title: "II. Thông hiểu (20P)",
+        questions: [
+          {
+            id: "q3_2",
+            type: "matching",
+            points: 10,
+            question: "Nối địa điểm với đặc điểm du lịch:",
+            left: [
+              { id: "l1", text: "1. Sa Pa" },
+              { id: "l2", text: "2. Đà Lạt" },
+              { id: "l3", text: "3. Biển" }
+            ],
+            right: [
+              { id: "r1", text: "a. Du lịch nghỉ dưỡng" },
+              { id: "r2", text: "b. Khí hậu mát" },
+              { id: "r3", text: "c. Du lịch biển" }
+            ],
+            // Prompt: 1-b, 2-a, 3-c
+            pairs: { "l1": "r2", "l2": "r1", "l3": "r3" }
+          },
+          {
+            id: "q4_2",
+            type: "grouping",
+            points: 10,
+            question: "Phân loại nguồn năng lượng:",
+            items: [
+              { id: "i1", text: "Mặt trời", group: "renew" },
+              { id: "i2", text: "Than đá", group: "fossil" },
+              { id: "i3", text: "Gió", group: "renew" },
+              { id: "i4", text: "Dầu mỏ", group: "fossil" }
+            ],
+            groups: [
+              { id: "renew", label: "Năng lượng tái tạo" },
+              { id: "fossil", label: "Năng lượng hóa thạch" }
+            ]
+          }
+        ]
+      },
+      III: {
+        title: "III. Vận dụng (30P)",
+        questions: [
+          {
+            id: "q5_2",
+            type: "essay",
+            points: 30,
+            question: "Một khu du lịch bị mưa bão thường xuyên. Theo em cần làm gì để phát triển bền vững?",
+            suggestion: "- Quy hoạch an toàn.\n- Bảo vệ môi trường.\n- Xây dựng cơ sở hạ tầng chống thiên tai."
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 3,
+    name: "Bộ 3",
+    parts: {
+      I: {
+        title: "I. Nhận biết (10P)",
+        questions: [
+          {
+            id: "q1_3",
+            type: "mcq",
+            points: 5,
+            question: "Đất feralit phù hợp trồng:",
+            options: ["A. Lúa nước", "B. Cây công nghiệp lâu năm", "C. Rong biển", "D. Lúa mì"],
+            correctAnswer: 1
+          },
+          {
+            id: "q2_3",
+            type: "tf",
+            points: 5,
+            question: "Đúng hay Sai?",
+            subQuestions: [
+              { text: "a) Đất feralit màu đỏ vàng.", correct: true },
+              { text: "b) Đất feralit không dùng cho nông nghiệp.", correct: false }
+            ]
+          }
+        ]
+      },
+      II: {
+        title: "II. Thông hiểu (20P)",
+        questions: [
+          {
+            id: "q3_3",
+            type: "matching",
+            points: 10,
+            question: "Nối cây trồng với vùng canh tác:",
+            left: [
+              { id: "l1", text: "1. Cà phê" },
+              { id: "l2", text: "2. Chè" },
+              { id: "l3", text: "3. Cao su" }
+            ],
+            right: [
+              { id: "r1", text: "a. Tây Nguyên" },
+              { id: "r2", text: "b. Sơn La" },
+              { id: "r3", text: "c. Đông Nam Bộ" }
+            ],
+            // Prompt: 1-a, 2-b, 3-c
+            pairs: { "l1": "r1", "l2": "r2", "l3": "r3" }
+          },
+          {
+            id: "q4_3",
+            type: "grouping",
+            points: 10,
+            question: "Phân loại đặc điểm nông nghiệp:",
+            items: [
+              { id: "i1", text: "Đa dạng mùa vụ", group: "adv" },
+              { id: "i2", text: "Sâu bệnh", group: "dis" },
+              { id: "i3", text: "Rét hại", group: "dis" }
+            ],
+            groups: [
+              { id: "adv", label: "Thuận lợi" },
+              { id: "dis", label: "Khó khăn" }
+            ]
+          }
+        ]
+      },
+      III: {
+        title: "III. Vận dụng (30P)",
+        questions: [
+          {
+            id: "q5_3",
+            type: "essay",
+            points: 30,
+            question: "Nông dân gặp sâu bệnh do thời tiết nóng ẩm. Em đề xuất giải pháp.",
+            suggestion: "- Chọn giống kháng bệnh.\n- Canh tác hợp lý (luân canh, xen canh).\n- Bảo vệ môi trường đất, dùng thuốc sinh học."
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 4,
+    name: "Bộ 4",
+    parts: {
+      I: {
+        title: "I. Nhận biết (10P)",
+        questions: [
+          {
+            id: "q1_4",
+            type: "mcq",
+            points: 5,
+            question: "Khí hậu giúp nông nghiệp nước ta:",
+            options: ["A. Giảm sản lượng", "B. Phát triển đa dạng", "C. Không thay đổi", "D. Khó trồng cây"],
+            correctAnswer: 1
+          },
+          {
+            id: "q2_4",
+            type: "tf",
+            points: 5,
+            question: "Đúng hay Sai?",
+            subQuestions: [
+              { text: "a) Khí hậu tạo điều kiện tăng vụ.", correct: true },
+              { text: "b) Biến đổi khí hậu không ảnh hưởng sản xuất.", correct: false }
+            ]
+          }
+        ]
+      },
+      II: {
+        title: "II. Thông hiểu (20P)",
+        questions: [
+          {
+            id: "q3_4",
+            type: "matching",
+            points: 10,
+            question: "Nối thiên tai với hậu quả:",
+            left: [
+              { id: "l1", text: "1. Bão" },
+              { id: "l2", text: "2. Hạn hán" },
+              { id: "l3", text: "3. Lũ" }
+            ],
+            right: [
+              { id: "r1", text: "a. Thiệt hại mùa màng" },
+              { id: "r2", text: "b. Thiếu nước" },
+              { id: "r3", text: "c. Ngập úng" }
+            ],
+            // Prompt: 1-a, 2-b, 3-c
+            pairs: { "l1": "r1", "l2": "r2", "l3": "r3" }
+          },
+          {
+            id: "q4_4",
+            type: "grouping",
+            points: 10,
+            question: "Phân loại giải pháp:",
+            items: [
+              { id: "i1", text: "Tiết kiệm điện", group: "reduce" },
+              { id: "i2", text: "Thay đổi mùa vụ", group: "adapt" },
+              { id: "i3", text: "Trồng cây", group: "reduce" },
+              { id: "i4", text: "Thủy lợi", group: "adapt" }
+            ],
+            groups: [
+              { id: "reduce", label: "Giảm nhẹ" },
+              { id: "adapt", label: "Thích ứng" }
+            ]
+          }
+        ]
+      },
+      III: {
+        title: "III. Vận dụng (30P)",
+        questions: [
+          {
+            id: "q5_4",
+            type: "essay",
+            points: 30,
+            question: "Trường em muốn góp phần chống biến đổi khí hậu. Em đề xuất 3 việc cụ thể.",
+            suggestion: "1. Trồng và chăm sóc cây xanh.\n2. Phân loại rác thải tại nguồn.\n3. Tắt điện, nước khi không sử dụng."
+          }
+        ]
+      }
+    }
+  }
+];
+
+const App = () => {
+  const [activeSetIndex, setActiveSetIndex] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(30 * 60); // 30 minutes in seconds
+  const [isRunning, setIsRunning] = useState(true);
+  const [userAnswers, setUserAnswers] = useState({});
+  const [showResults, setShowResults] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
+
+  const currentSet = QUIZ_DATA[activeSetIndex];
+
+  // Timer Logic
+  useEffect(() => {
+    let timer;
+    if (isRunning && timeLeft > 0) {
+      timer = setInterval(() => {
+        setTimeLeft((prev) => prev - 1);
+      }, 1000);
+    } else if (timeLeft === 0) {
+      setIsRunning(false);
+      // Optional: Auto submit or alert
+    }
+    return () => clearInterval(timer);
+  }, [isRunning, timeLeft]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  const handleSetChange = (index) => {
+    setActiveSetIndex(index);
+    // Reset states for new set if desired, or keep progress
+    setUserAnswers({});
+    setShowResults(false);
+    setTimeLeft(30 * 60);
+    setIsRunning(true);
+  };
+
+  const toggleAnswer = (questionId, value) => {
+    if (showResults) return;
+    setUserAnswers(prev => ({ ...prev, [questionId]: value }));
+  };
+
+  // Specific Logic for Matching Questions
+  const [selectedLeft, setSelectedLeft] = useState(null);
+  
+  const handleMatchClick = (qId, itemId, side) => {
+    if (showResults) return;
+    const currentMatches = userAnswers[qId] || {};
+
+    if (side === 'left') {
+      // If already matched, remove match
+      if (currentMatches[itemId]) {
+        const newMatches = { ...currentMatches };
+        delete newMatches[itemId];
+        setUserAnswers(prev => ({ ...prev, [qId]: newMatches }));
+      } else {
+        setSelectedLeft(itemId);
+      }
+    } else {
+      // Right side click
+      if (selectedLeft) {
+        setUserAnswers(prev => ({
+          ...prev,
+          [qId]: { ...prev[qId], [selectedLeft]: itemId }
+        }));
+        setSelectedLeft(null);
+      }
+    }
+  };
+
+  // Specific Logic for Grouping
+  const handleGroupClick = (qId, itemId, groupId) => {
+    if (showResults) return;
+    const currentGroups = userAnswers[qId] || {};
+    setUserAnswers(prev => ({
+      ...prev,
+      [qId]: { ...currentGroups, [itemId]: groupId }
+    }));
+  };
+
+  const renderMCQ = (q) => (
+    <div className="space-y-2 mt-3">
+      {q.options.map((opt, idx) => {
+        let optionClass = "p-3 border rounded-lg cursor-pointer hover:bg-blue-50 transition-colors flex items-center";
+        if (showResults) {
+          if (idx === q.correctAnswer) optionClass = "p-3 border rounded-lg bg-green-100 border-green-500 font-bold";
+          else if (userAnswers[q.id] === idx) optionClass = "p-3 border rounded-lg bg-red-100 border-red-500";
+        } else {
+          if (userAnswers[q.id] === idx) optionClass = "p-3 border rounded-lg bg-blue-100 border-blue-500 font-medium";
+        }
+
+        return (
+          <div key={idx} onClick={() => toggleAnswer(q.id, idx)} className={optionClass}>
+            <div className={`w-5 h-5 rounded-full border mr-3 flex items-center justify-center ${userAnswers[q.id] === idx ? 'border-blue-500' : 'border-gray-400'}`}>
+              {userAnswers[q.id] === idx && <div className="w-3 h-3 bg-blue-500 rounded-full"></div>}
+            </div>
+            {opt}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderTrueFalse = (q) => (
+    <div className="mt-3 space-y-3">
+      {q.subQuestions.map((sub, idx) => {
+        const answerKey = `${q.id}_${idx}`;
+        const userAnswer = userAnswers[answerKey]; // true, false or undefined
+        
+        let statusIcon = null;
+        if (showResults) {
+          if (userAnswer === sub.correct) statusIcon = <CheckCircle className="w-5 h-5 text-green-500 ml-2" />;
+          else statusIcon = <XCircle className="w-5 h-5 text-red-500 ml-2" />;
+        }
+
+        return (
+          <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between bg-gray-50 p-3 rounded-lg">
+            <span className="flex-1 mb-2 sm:mb-0 mr-4 font-medium">{sub.text}</span>
+            <div className="flex items-center space-x-4">
+              <button 
+                onClick={() => toggleAnswer(answerKey, true)}
+                className={`px-4 py-1 rounded-full border ${userAnswer === true ? 'bg-blue-600 text-white' : 'bg-white text-gray-700'}`}
+              >
+                Đúng
+              </button>
+              <button 
+                onClick={() => toggleAnswer(answerKey, false)}
+                className={`px-4 py-1 rounded-full border ${userAnswer === false ? 'bg-blue-600 text-white' : 'bg-white text-gray-700'}`}
+              >
+                Sai
+              </button>
+              {statusIcon}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderMatching = (q) => {
+    const matches = userAnswers[q.id] || {};
+    
+    // Reverse lookup for display: which Left is connected to this Right?
+    const getConnectedLeft = (rId) => Object.keys(matches).find(key => matches[key] === rId);
+
+    return (
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="space-y-3">
+          <p className="font-semibold text-gray-500 text-sm uppercase mb-2">Vế Trái (Chọn trước)</p>
+          {q.left.map(item => {
+            const isMatched = matches[item.id];
+            const isSelected = selectedLeft === item.id;
+            
+            let bgClass = "bg-white";
+            if (showResults) {
+               if (q.pairs[item.id] === matches[item.id]) bgClass = "bg-green-100 border-green-500";
+               else if (isMatched) bgClass = "bg-red-100 border-red-500";
+            } else {
+               if (isSelected) bgClass = "bg-blue-200 border-blue-500 ring-2 ring-blue-200";
+               else if (isMatched) bgClass = "bg-blue-50 border-blue-300 opacity-70";
+            }
+
+            return (
+              <div 
+                key={item.id} 
+                onClick={() => handleMatchClick(q.id, item.id, 'left')}
+                className={`p-3 border rounded-lg cursor-pointer transition-all ${bgClass}`}
+              >
+                {item.text}
+              </div>
+            );
+          })}
+        </div>
+        <div className="space-y-3">
+          <p className="font-semibold text-gray-500 text-sm uppercase mb-2">Vế Phải (Ghép vào)</p>
+          {q.right.map(item => {
+            const connectedLeftId = getConnectedLeft(item.id);
+            const connectedLeftText = connectedLeftId ? q.left.find(l => l.id === connectedLeftId)?.text.split('.')[0] : null;
+
+            let bgClass = "bg-white border-dashed";
+            if (showResults) {
+               // Checking logic strictly visual here
+               bgClass = "bg-white";
+            } else if (connectedLeftId) {
+               bgClass = "bg-blue-50 border-blue-500 border-solid";
+            }
+
+            return (
+              <div 
+                key={item.id} 
+                onClick={() => handleMatchClick(q.id, item.id, 'right')}
+                className={`p-3 border-2 rounded-lg cursor-pointer relative h-full flex items-center ${bgClass}`}
+              >
+                <span>{item.text}</span>
+                {connectedLeftId && (
+                  <span className="absolute -left-3 -top-2 bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full">
+                    Ghép với {connectedLeftText}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderGrouping = (q) => {
+    const currentGroups = userAnswers[q.id] || {};
+
+    return (
+      <div className="mt-4">
+        {/* Unsorted Items Pool (only show if not sorted or if reviewing) */}
+        {!showResults && (
+           <div className="mb-6">
+             <p className="text-sm text-gray-500 mb-2">Nhấn vào thẻ để chọn, sau đó nhấn vào nhóm bên dưới:</p>
+             <div className="flex flex-wrap gap-2">
+               {q.items.map(item => {
+                 if (currentGroups[item.id]) return null; // Hide if placed
+                 return (
+                   <div 
+                      key={item.id}
+                      draggable
+                      className="px-3 py-2 bg-white border border-gray-300 rounded shadow-sm cursor-grab active:cursor-grabbing hover:bg-gray-50"
+                      // Simple click implementation for mobile friendliness
+                      onClick={() => setSelectedLeft(item.id === selectedLeft ? null : item.id)}
+                      style={{ borderColor: selectedLeft === item.id ? '#3b82f6' : '#e5e7eb', borderWidth: selectedLeft === item.id ? '2px' : '1px'}}
+                   >
+                     {item.text}
+                   </div>
+                 );
+               })}
+             </div>
+           </div>
+        )}
+
+        {/* Drop Zones */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {q.groups.map(group => (
+            <div 
+              key={group.id}
+              onClick={() => {
+                if (selectedLeft && !showResults) {
+                  handleGroupClick(q.id, selectedLeft, group.id);
+                  setSelectedLeft(null);
+                }
+              }}
+              className={`min-h-[150px] border-2 rounded-xl p-4 transition-colors ${selectedLeft && !showResults ? 'border-blue-400 bg-blue-50 border-dashed cursor-pointer' : 'border-gray-200 bg-gray-50'}`}
+            >
+              <h4 className="font-bold text-center text-gray-700 mb-3">{group.label}</h4>
+              <div className="space-y-2">
+                {q.items.filter(i => currentGroups[i.id] === group.id).map(item => {
+                  let badgeClass = "bg-white border-gray-200";
+                  if (showResults) {
+                     if (item.group === group.id) badgeClass = "bg-green-100 border-green-500 text-green-800";
+                     else badgeClass = "bg-red-100 border-red-500 text-red-800";
+                  }
+
+                  return (
+                    <div key={item.id} className={`p-2 border rounded shadow-sm flex justify-between items-center text-sm ${badgeClass}`}>
+                      <span>{item.text}</span>
+                      {!showResults && (
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const newGroups = {...currentGroups};
+                            delete newGroups[item.id];
+                            setUserAnswers(prev => ({ ...prev, [q.id]: newGroups }));
+                          }}
+                          className="text-gray-400 hover:text-red-500"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderEssay = (q) => (
+    <div className="mt-3">
+      <textarea
+        className="w-full p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none h-32"
+        placeholder="Nhập câu trả lời của bạn..."
+        disabled={showResults}
+        onChange={(e) => toggleAnswer(q.id, e.target.value)}
+        value={userAnswers[q.id] || ""}
+      />
+      {showResults && (
+        <div className="mt-4 bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+          <h4 className="font-bold text-yellow-800 flex items-center gap-2">
+            <BookOpen className="w-5 h-5"/> Gợi ý đáp án:
+          </h4>
+          <p className="mt-2 text-gray-700 whitespace-pre-line">{q.suggestion}</p>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-100 pb-20 font-sans">
+      {/* Header */}
+      <div className="bg-white shadow-md sticky top-0 z-10">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+          <div>
+            <h1 className="text-xl font-bold text-blue-800 hidden sm:block">Ôn Tập Địa Lý</h1>
+            <select 
+              value={activeSetIndex} 
+              onChange={(e) => handleSetChange(Number(e.target.value))}
+              className="sm:hidden border rounded p-1 text-sm font-bold text-blue-800"
+            >
+              {QUIZ_DATA.map((set, idx) => (
+                <option key={set.id} value={idx}>{set.name}</option>
+              ))}
+            </select>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <div className={`flex items-center space-x-2 px-4 py-2 rounded-full font-mono text-lg font-bold ${timeLeft < 300 ? 'bg-red-100 text-red-600 animate-pulse' : 'bg-blue-100 text-blue-700'}`}>
+              <Clock className="w-5 h-5" />
+              <span>{formatTime(timeLeft)}</span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Set Selector Tabs */}
+        <div className="hidden sm:flex container mx-auto px-4 space-x-1 overflow-x-auto">
+          {QUIZ_DATA.map((set, idx) => (
+            <button
+              key={set.id}
+              onClick={() => handleSetChange(idx)}
+              className={`px-6 py-2 border-b-2 font-medium transition-colors ${activeSetIndex === idx ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+            >
+              {set.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        {/* Intro Card */}
+        <div className="bg-white rounded-xl shadow p-6 mb-6">
+           <h2 className="text-2xl font-bold text-gray-800 mb-2">{currentSet.name}</h2>
+           <p className="text-gray-600">Hoàn thành các bài tập bên dưới trước khi hết giờ. Nhấn "Nộp bài" để xem đáp án gợi ý.</p>
+        </div>
+
+        {/* Part I */}
+        <div className="mb-8">
+          <div className="bg-blue-600 text-white p-3 rounded-t-xl font-bold text-lg flex justify-between">
+             <span>{currentSet.parts.I.title}</span>
+             <span className="text-sm opacity-80 bg-blue-700 px-2 py-1 rounded">Trắc nghiệm</span>
+          </div>
+          <div className="bg-white rounded-b-xl shadow p-6 space-y-8">
+            {currentSet.parts.I.questions.map((q, idx) => (
+              <div key={q.id}>
+                <h3 className="font-semibold text-gray-800 mb-2 flex">
+                  <span className="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 shrink-0">{idx + 1}</span>
+                  {q.question}
+                </h3>
+                {q.type === 'mcq' ? renderMCQ(q) : renderTrueFalse(q)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Part II */}
+        <div className="mb-8">
+          <div className="bg-teal-600 text-white p-3 rounded-t-xl font-bold text-lg flex justify-between">
+             <span>{currentSet.parts.II.title}</span>
+             <span className="text-sm opacity-80 bg-teal-700 px-2 py-1 rounded">Thông hiểu</span>
+          </div>
+          <div className="bg-white rounded-b-xl shadow p-6 space-y-10">
+            {currentSet.parts.II.questions.map((q, idx) => (
+              <div key={q.id}>
+                 <h3 className="font-semibold text-gray-800 mb-2 flex">
+                  <span className="bg-teal-100 text-teal-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 shrink-0">{idx + 3}</span>
+                  {q.question}
+                </h3>
+                {q.type === 'matching' ? renderMatching(q) : renderGrouping(q)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Part III */}
+        <div className="mb-8">
+          <div className="bg-purple-600 text-white p-3 rounded-t-xl font-bold text-lg flex justify-between">
+             <span>{currentSet.parts.III.title}</span>
+             <span className="text-sm opacity-80 bg-purple-700 px-2 py-1 rounded">Vận dụng</span>
+          </div>
+          <div className="bg-white rounded-b-xl shadow p-6">
+            {currentSet.parts.III.questions.map((q, idx) => (
+              <div key={q.id}>
+                 <h3 className="font-semibold text-gray-800 mb-2 flex">
+                  <span className="bg-purple-100 text-purple-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 shrink-0">{idx + 5}</span>
+                  {q.question}
+                </h3>
+                {renderEssay(q)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer / Controls */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 shadow-lg z-20">
+        <div className="container mx-auto flex justify-center space-x-4">
+          {!showResults ? (
+            <button 
+              onClick={() => { setShowResults(true); setIsRunning(false); }}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg flex items-center transition-transform active:scale-95"
+            >
+              <Save className="w-5 h-5 mr-2" /> Nộp Bài & Xem Điểm
+            </button>
+          ) : (
+            <button 
+              onClick={() => handleSetChange(activeSetIndex)}
+              className="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow-lg flex items-center transition-transform active:scale-95"
+            >
+              <RefreshCcw className="w-5 h-5 mr-2" /> Làm Lại Đề Này
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
